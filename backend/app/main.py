@@ -7,12 +7,10 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app import models  # noqa: F401  (registers the models)
-from app.database import Base, engine, get_db
+from app.database import get_db
 from app.routes import auth
 
 load_dotenv()
-
-Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="SubTrack API")
 
