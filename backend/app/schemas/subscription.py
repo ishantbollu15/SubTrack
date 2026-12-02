@@ -1,0 +1,83 @@
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+BillingCycle = Literal["weekly", "monthly", "quarterly", "yearly"]
+
+NON_NULLABLE_FIELDS = {
+    "name",
+    "amount",
+    "currency",
+    "billing_cycle",
+    "start_date",
+    "is_active",
+}
+
+
+class SubscriptionBase(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=100)
+    category: str | None = Field(default=None, max_length=50)
+    amount: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    currency: str = Field(default="INR", min_length=3, max_length=3)
+    billing_cycle: BillingCycle
+    start_date: date
+    last_used_date: date | None = None
+    is_active: bool = True
+    notes: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("currency")
+    @classmethod
+    def uppercase_currency(cls, value: str) -> str:
+        return value.upper()
+
+
+class SubscriptionCreate(SubscriptionBase):
+    pass
+
+
+class SubscriptionUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    category: str | None = Field(default=None, max_length=50)
+    amount: Decimal | None = Field(default=None, gt=0, max_digits=10, decimal_places=2)
+    currency: str | None = Field(default=None, min_length=3, max_length=3)
+    billing_cycle: BillingCycle | None = None
+    start_date: date | None = None
+    last_used_date: date | None = None
+    is_active: bool | None = None
+    notes: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("currency")
+    @classmethod
+    def uppercase_currency(cls, value: str | None) -> str | None:
+        return value.upper() if value else value
+
+    @model_validator(mode="after")
+    def required_fields_not_null(self):
+        for field in NON_NULLABLE_FIELDS & self.model_fields_set:
+            if getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
+        return self
+
+
+class SubscriptionOut(SubscriptionBase):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    created_at: datetime
+    updated_at: datetime
+
+
+class PriceHistoryOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    subscription_id: int
+    old_amount: Decimal
+    new_amount: Decimal
+    changed_on: date

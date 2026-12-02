@@ -1,0 +1,146 @@
+from decimal import Decimal
+
+SUB = {
+    "name": "Netflix",
+    "category": "Entertainment",
+    "amount": "649.00",
+    "currency": "inr",
+    "billing_cycle": "monthly",
+    "start_date": "2026-01-15",
+}
+
+
+def make_user(client, email):
+    client.post(
+        "/auth/register",
+        json={"name": "User", "email": email, "password": "testpass123"},
+    )
+    token = client.post(
+        "/auth/login", data={"username": email, "password": "testpass123"}
+    ).json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+def create(client, headers, **overrides):
+    return client.post("/subscriptions", json={**SUB, **overrides}, headers=headers)
+
+
+def test_requires_auth(client):
+    assert client.get("/subscriptions").status_code == 401
+    assert client.post("/subscriptions", json=SUB).status_code == 401
+
+
+def test_create_success(client):
+    headers = make_user(client, "a@gmail.com")
+    r = create(client, headers)
+    assert r.status_code == 201
+    body = r.json()
+    assert body["name"] == "Netflix"
+    assert body["currency"] == "INR"
+    assert Decimal(body["amount"]) == Decimal("649.00")
+    assert body["is_active"] is True
+
+
+def test_create_invalid_amount(client):
+    headers = make_user(client, "a@gmail.com")
+    for bad in ["0", "-5", "abc"]:
+        assert create(client, headers, amount=bad).status_code == 422
+
+
+def test_create_invalid_billing_cycle(client):
+    headers = make_user(client, "a@gmail.com")
+    assert create(client, headers, billing_cycle="daily").status_code == 422
+
+
+def test_create_missing_fields(client):
+    headers = make_user(client, "a@gmail.com")
+    r = client.post("/subscriptions", json={"name": "Only a name"}, headers=headers)
+    assert r.status_code == 422
+
+
+def test_list_only_own(client):
+    a = make_user(client, "a@gmail.com")
+    b = make_user(client, "b@gmail.com")
+    create(client, a, name="Netflix")
+    create(client, a, name="Spotify")
+    create(client, b, name="Hotstar")
+    assert len(client.get("/subscriptions", headers=a).json()) == 2
+    assert len(client.get("/subscriptions", headers=b).json()) == 1
+
+
+def test_get_own(client):
+    a = make_user(client, "a@gmail.com")
+    sub_id = create(client, a).json()["id"]
+    r = client.get(f"/subscriptions/{sub_id}", headers=a)
+    assert r.status_code == 200
+    assert r.json()["id"] == sub_id
+
+
+def test_cannot_access_other_users_subscription(client):
+    a = make_user(client, "a@gmail.com")
+    b = make_user(client, "b@gmail.com")
+    sub_id = create(client, a).json()["id"]
+
+    assert client.get(f"/subscriptions/{sub_id}", headers=b).status_code == 404
+    assert (
+        client.patch(
+            f"/subscriptions/{sub_id}", json={"name": "Hacked"}, headers=b
+        ).status_code
+        == 404
+    )
+    assert client.delete(f"/subscriptions/{sub_id}", headers=b).status_code == 404
+    assert (
+        client.get(f"/subscriptions/{sub_id}/price-history", headers=b).status_code
+        == 404
+    )
+
+    r = client.get(f"/subscriptions/{sub_id}", headers=a)
+    assert r.status_code == 200
+    assert r.json()["name"] == "Netflix"
+
+
+def test_patch_partial_update(client):
+    a = make_user(client, "a@gmail.com")
+    sub_id = create(client, a).json()["id"]
+    r = client.patch(f"/subscriptions/{sub_id}", json={"name": "Netflix 4K"}, headers=a)
+    assert r.status_code == 200
+    assert r.json()["name"] == "Netflix 4K"
+    assert Decimal(r.json()["amount"]) == Decimal("649.00")
+
+
+def test_patch_null_required_field_rejected(client):
+    a = make_user(client, "a@gmail.com")
+    sub_id = create(client, a).json()["id"]
+    r = client.patch(f"/subscriptions/{sub_id}", json={"amount": None}, headers=a)
+    assert r.status_code == 422
+
+
+def test_amount_change_records_price_history(client):
+    a = make_user(client, "a@gmail.com")
+    sub_id = create(client, a).json()["id"]
+    url = f"/subscriptions/{sub_id}"
+
+    client.patch(url, json={"name": "Renamed"}, headers=a)
+    client.patch(url, json={"amount": "649.00"}, headers=a)
+    assert client.get(f"{url}/price-history", headers=a).json() == []
+
+    client.patch(url, json={"amount": "799.00"}, headers=a)
+    history = client.get(f"{url}/price-history", headers=a).json()
+    assert len(history) == 1
+    assert Decimal(history[0]["old_amount"]) == Decimal("649.00")
+    assert Decimal(history[0]["new_amount"]) == Decimal("799.00")
+
+
+def test_delete_subscription(client):
+    a = make_user(client, "a@gmail.com")
+    sub_id = create(client, a).json()["id"]
+    assert client.delete(f"/subscriptions/{sub_id}", headers=a).status_code == 204
+    assert client.get(f"/subscriptions/{sub_id}", headers=a).status_code == 404
+
+
+def test_filter_by_is_active(client):
+    a = make_user(client, "a@gmail.com")
+    create(client, a, name="Active one")
+    create(client, a, name="Paused one", is_active=False)
+    r = client.get("/subscriptions", params={"is_active": "true"}, headers=a)
+    assert [s["name"] for s in r.json()] == ["Active one"]

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app import models  # noqa: F401  (registers the models)
 from app.database import get_db
-from app.routes import auth
+from app.routes import auth, subscriptions
 
 load_dotenv()
 
@@ -31,7 +31,7 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
-
+app.include_router(subscriptions.router)
 
 @app.get("/")
 def root():
