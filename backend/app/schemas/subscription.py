@@ -1,8 +1,16 @@
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
+from app.services import calculations
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 
 BillingCycle = Literal["weekly", "monthly", "quarterly", "yearly"]
 
@@ -72,6 +80,15 @@ class SubscriptionOut(SubscriptionBase):
     created_at: datetime
     updated_at: datetime
 
+    @computed_field
+    @property
+    def monthly_cost(self) -> Decimal:
+        return calculations.monthly_cost(self.amount, self.billing_cycle)
+
+    @computed_field
+    @property
+    def yearly_cost(self) -> Decimal:
+        return calculations.yearly_cost(self.amount, self.billing_cycle)
 
 class PriceHistoryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
