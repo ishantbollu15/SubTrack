@@ -37,7 +37,7 @@ export default function Register() {
           Already have an account?{" "}
           <Link
             to="/login"
-            className="font-medium text-blue-600 hover:underline"
+            className="font-medium text-ink underline underline-offset-4"
           >
             Log in
           </Link>
@@ -99,7 +99,7 @@ export default function Register() {
         {serverError && (
           <p
             role="alert"
-            className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
+            className="form-error"
           >
             {serverError}
           </p>
@@ -107,7 +107,7 @@ export default function Register() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+          className="btn btn-primary w-full"
         >
           {isSubmitting ? "Creating account…" : "Create account"}
         </button>

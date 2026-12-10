@@ -38,7 +38,7 @@ export default function Login() {
           New to SubTrack?{" "}
           <Link
             to="/register"
-            className="font-medium text-blue-600 hover:underline"
+            className="font-medium text-ink underline underline-offset-4"
           >
             Create an account
           </Link>
@@ -67,7 +67,7 @@ export default function Login() {
         {serverError && (
           <p
             role="alert"
-            className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
+            className="form-error"
           >
             {serverError}
           </p>
@@ -75,7 +75,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+          className="btn btn-primary w-full"
         >
           {isSubmitting ? "Logging in…" : "Log in"}
         </button>

@@ -1,0 +1,70 @@
+import { currencyName, formatMoney } from "../utils/format";
+
+export default function CategoryTable({
+  currency,
+  categories,
+  monthlyTotal,
+  yearlyTotal,
+}) {
+  const total = Number(yearlyTotal);
+
+  return (
+    <div className="overflow-x-auto border border-rule bg-sheet">
+      <table className="w-full text-left">
+        <caption className="sr-only">
+          Spending by category in {currencyName(currency)}
+        </caption>
+        <thead>
+          <tr className="border-b-2 border-ink text-sm text-pencil">
+            <th scope="col" className="px-4 py-3 font-medium">
+              Category
+            </th>
+            <th scope="col" className="px-4 py-3 text-right font-medium">
+              Per month
+            </th>
+            <th scope="col" className="px-4 py-3 text-right font-medium">
+              Per year
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {categories.map((c) => {
+            const share = total > 0 ? (Number(c.yearly_cost) / total) * 100 : 0;
+            return (
+              <tr
+                key={c.category}
+                className="border-b border-rule"
+                style={{
+                  backgroundImage: `linear-gradient(to right, rgb(29 39 72 / 0.08) ${share}%, transparent ${share}%)`,
+                }}
+              >
+                <th scope="row" className="px-4 py-3 font-medium">
+                  {c.category}
+                </th>
+                <td className="figure px-4 py-3 text-right">
+                  {formatMoney(c.monthly_cost, currency)}
+                </td>
+                <td className="figure px-4 py-3 text-right text-pencil">
+                  {formatMoney(c.yearly_cost, currency)}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+        <tfoot>
+          <tr className="border-b-[3px] border-double border-ink">
+            <th scope="row" className="px-4 py-3 font-semibold">
+              Total
+            </th>
+            <td className="figure px-4 py-3 text-right font-semibold">
+              {formatMoney(monthlyTotal, currency)}
+            </td>
+            <td className="figure px-4 py-3 text-right font-semibold">
+              {formatMoney(yearlyTotal, currency)}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  );
+}

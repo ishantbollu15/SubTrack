@@ -1,1 +1,68 @@
 @import "tailwindcss";
+
+@theme {
+  --color-paper: #eef2e9;
+  --color-sheet: #fafbf7;
+  --color-ink: #1d2748;
+  --color-ink-soft: #2c3a69;
+  --color-pencil: #5c6b63;
+  --color-rule: #b7c4b1;
+  --color-stamp: #b23a2e;
+  --color-marigold: #e8a317;
+
+  --font-sans: "Commissioner Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bitter Variable", Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+  body {
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .figure {
+    font-family: var(--font-display);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm border px-4 py-2 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply border-ink bg-ink text-sheet hover:bg-ink-soft;
+  }
+  .btn-quiet {
+    @apply border-rule bg-transparent text-ink hover:border-ink;
+  }
+  .field {
+    @apply mt-1 block w-full rounded-sm border border-rule bg-sheet px-3 py-2 text-base text-ink placeholder:text-pencil;
+  }
+  .field-error {
+    border-color: var(--color-stamp);
+  }
+  .form-error {
+    @apply border-l-4 border-stamp bg-sheet px-3 py-2 text-sm text-ink;
+  }
+  .ruled-paper {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(2.5rem - 1px),
+      rgb(183 196 177 / 0.45) calc(2.5rem - 1px),
+      rgb(183 196 177 / 0.45) 2.5rem
+    );
+  }
+  .stamp {
+    @apply inline-block rounded-sm border-2 border-stamp px-2 py-0.5 text-sm font-bold text-stamp;
+    transform: rotate(-2deg);
+  }
+}
