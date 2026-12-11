@@ -50,7 +50,7 @@ export default function Dashboard() {
           <p className="mt-2 text-pencil">
             Add your first subscription and this page will total it up.
           </p>
-          <Link to="/subscriptions" className="btn btn-primary mt-5">
+          <Link to="/subscriptions?new=1" className="btn btn-primary mt-5">
             Add a subscription
           </Link>
         </div>

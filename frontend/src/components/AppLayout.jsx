@@ -90,7 +90,7 @@ export default function AppLayout() {
       )}
 
       <main className="md:pl-56">
-        <div className="max-w-4xl px-5 py-8 md:px-12 md:py-14">
+        <div className="max-w-5xl px-5 py-8 md:px-12 md:py-14">
           <Outlet />
         </div>
       </main>
