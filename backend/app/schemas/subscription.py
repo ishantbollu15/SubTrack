@@ -13,6 +13,7 @@ from pydantic import (
 )
 
 BillingCycle = Literal["weekly", "monthly", "quarterly", "yearly"]
+Status = Literal["active", "paused", "cancelled"]
 
 NON_NULLABLE_FIELDS = {
     "name",
@@ -20,7 +21,7 @@ NON_NULLABLE_FIELDS = {
     "currency",
     "billing_cycle",
     "start_date",
-    "is_active",
+    "status",
 }
 
 
@@ -34,7 +35,7 @@ class SubscriptionBase(BaseModel):
     billing_cycle: BillingCycle
     start_date: date
     last_used_date: date | None = None
-    is_active: bool = True
+    status: Status = "active"
     notes: str | None = Field(default=None, max_length=1000)
 
     @field_validator("currency")
@@ -57,7 +58,7 @@ class SubscriptionUpdate(BaseModel):
     billing_cycle: BillingCycle | None = None
     start_date: date | None = None
     last_used_date: date | None = None
-    is_active: bool | None = None
+    status: Status | None = None
     notes: str | None = Field(default=None, max_length=1000)
 
     @field_validator("currency")
@@ -77,6 +78,7 @@ class SubscriptionOut(SubscriptionBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    cancelled_on: date | None = None
     created_at: datetime
     updated_at: datetime
 

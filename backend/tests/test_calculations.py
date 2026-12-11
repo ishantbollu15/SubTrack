@@ -6,13 +6,13 @@ import pytest
 from app.services import calculations as calc
 
 
-def make_sub(amount, cycle, currency="INR", category=None, active=True):
+def make_sub(amount, cycle, currency="INR", category=None, status="active"):
     return SimpleNamespace(
         amount=Decimal(amount),
         billing_cycle=cycle,
         currency=currency,
         category=category,
-        is_active=active,
+        status=status,
     )
 
 
@@ -41,7 +41,7 @@ def test_summary_excludes_inactive_and_splits_currencies():
         make_sub("649.00", "monthly", category="Entertainment"),
         make_sub("119.00", "monthly", category="Entertainment"),
         make_sub("1200.00", "yearly"),
-        make_sub("500.00", "monthly", active=False),
+        make_sub("500.00", "monthly", status="paused"),
         make_sub("20.00", "monthly", currency="USD", category="Tools"),
     ]
     result = calc.build_summary(subs)["totals"]

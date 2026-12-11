@@ -21,7 +21,7 @@ def get_summary(
         db.scalars(
             select(Subscription).where(
                 Subscription.user_id == current_user.id,
-                Subscription.is_active.is_(True),
+                Subscription.status == "active",
             )
         )
     )

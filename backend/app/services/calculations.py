@@ -33,7 +33,7 @@ def build_summary(subscriptions) -> dict:
     buckets: dict[str, dict] = {}
 
     for sub in subscriptions:
-        if not sub.is_active:
+        if sub.status != "active":
             continue
         bucket = buckets.setdefault(
             sub.currency,

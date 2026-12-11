@@ -1,6 +1,7 @@
+
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -11,6 +12,7 @@ from app.models.subscription import Subscription
 from app.models.user import User
 from app.schemas.subscription import (
     PriceHistoryOut,
+    Status,
     SubscriptionCreate,
     SubscriptionOut,
     SubscriptionUpdate,
@@ -24,7 +26,8 @@ def get_owned_subscription(
 ) -> Subscription:
     subscription = db.scalar(
         select(Subscription).where(
-            Subscription.id == subscription_id, Subscription.user_id == user.id
+            Subscription.id == subscription_id,
+            Subscription.user_id == user.id
         )
     )
     if subscription is None:
@@ -39,6 +42,10 @@ def create_subscription(
     current_user: User = Depends(get_current_user),
 ):
     subscription = Subscription(**payload.model_dump(), user_id=current_user.id)
+
+    if subscription.status == "cancelled":
+        subscription.cancelled_on = date.today()
+
     db.add(subscription)
     db.commit()
     db.refresh(subscription)
@@ -47,13 +54,15 @@ def create_subscription(
 
 @router.get("", response_model=list[SubscriptionOut])
 def list_subscriptions(
-    is_active: bool | None = None,
+    status_filter: Status | None = Query(default=None, alias="status"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     query = select(Subscription).where(Subscription.user_id == current_user.id)
-    if is_active is not None:
-        query = query.where(Subscription.is_active == is_active)
+
+    if status_filter is not None:
+        query = query.where(Subscription.status == status_filter)
+
     return list(db.scalars(query.order_by(Subscription.name)))
 
 
@@ -74,9 +83,11 @@ def update_subscription(
     current_user: User = Depends(get_current_user),
 ):
     subscription = get_owned_subscription(db, subscription_id, current_user)
+
     changes = payload.model_dump(exclude_unset=True)
 
     new_amount = changes.get("amount")
+
     if new_amount is not None and new_amount != subscription.amount:
         db.add(
             PriceHistory(
@@ -87,8 +98,15 @@ def update_subscription(
             )
         )
 
+    old_status = subscription.status
+
     for field, value in changes.items():
         setattr(subscription, field, value)
+
+    if subscription.status != old_status:
+        subscription.cancelled_on = (
+            date.today() if subscription.status == "cancelled" else None
+        )
 
     db.commit()
     db.refresh(subscription)
@@ -102,8 +120,10 @@ def delete_subscription(
     current_user: User = Depends(get_current_user),
 ):
     subscription = get_owned_subscription(db, subscription_id, current_user)
+
     db.delete(subscription)
     db.commit()
+
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -114,4 +134,5 @@ def get_price_history(
     current_user: User = Depends(get_current_user),
 ):
     subscription = get_owned_subscription(db, subscription_id, current_user)
+
     return subscription.price_history

@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 
 SUB = {
@@ -38,7 +39,7 @@ def test_create_success(client):
     assert body["name"] == "Netflix"
     assert body["currency"] == "INR"
     assert Decimal(body["amount"]) == Decimal("649.00")
-    assert body["is_active"] is True
+    assert body["status"] == "active"
 
 
 def test_create_invalid_amount(client):
@@ -138,9 +139,38 @@ def test_delete_subscription(client):
     assert client.get(f"/subscriptions/{sub_id}", headers=a).status_code == 404
 
 
-def test_filter_by_is_active(client):
+def test_filter_by_status(client):
     a = make_user(client, "a@gmail.com")
     create(client, a, name="Active one")
-    create(client, a, name="Paused one", is_active=False)
-    r = client.get("/subscriptions", params={"is_active": "true"}, headers=a)
+    create(client, a, name="Paused one", status="paused")
+    r = client.get("/subscriptions", params={"status": "active"}, headers=a)
     assert [s["name"] for s in r.json()] == ["Active one"]
+
+def test_invalid_status_rejected(client):
+    a = make_user(client, "a@gmail.com")
+    assert create(client, a, status="deleted").status_code == 422
+
+
+def test_pause_cancel_reactivate(client):
+    a = make_user(client, "a@gmail.com")
+    sub_id = create(client, a).json()["id"]
+    url = f"/subscriptions/{sub_id}"
+
+    r = client.patch(url, json={"status": "paused"}, headers=a)
+    assert r.json()["status"] == "paused"
+    assert r.json()["cancelled_on"] is None
+
+    r = client.patch(url, json={"status": "cancelled"}, headers=a)
+    assert r.json()["status"] == "cancelled"
+    assert r.json()["cancelled_on"] == date.today().isoformat()
+
+    r = client.patch(url, json={"status": "active"}, headers=a)
+    assert r.json()["status"] == "active"
+    assert r.json()["cancelled_on"] is None
+
+
+def test_patch_null_status_rejected(client):
+    a = make_user(client, "a@gmail.com")
+    sub_id = create(client, a).json()["id"]
+    r = client.patch(f"/subscriptions/{sub_id}", json={"status": None}, headers=a)
+    assert r.status_code == 422    

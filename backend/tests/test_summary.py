@@ -40,7 +40,7 @@ def test_summary_totals_and_isolation(client):
 
     add(client, a, name="Netflix", amount="649.00", category="Entertainment")
     add(client, a, name="Domain", amount="1200.00", billing_cycle="yearly")
-    add(client, a, name="Paused", amount="500.00", is_active=False)
+    add(client, a, name="Paused", amount="500.00", status="paused")
     add(client, b, name="ChatGPT", amount="20.00", currency="USD")
 
     totals = client.get("/summary", headers=a).json()["totals"]
@@ -62,3 +62,13 @@ def test_subscription_includes_computed_costs(client):
     body = r.json()
     assert Decimal(body["monthly_cost"]) == Decimal("100.00")
     assert Decimal(body["yearly_cost"]) == Decimal("1200.00")
+
+def test_summary_counts_only_active(client):
+    a = make_user(client, "a@gmail.com")
+    add(client, a, name="Live", amount="100.00")
+    add(client, a, name="Paused", amount="100.00", status="paused")
+    add(client, a, name="Cancelled", amount="100.00", status="cancelled")
+    totals = client.get("/summary", headers=a).json()["totals"]
+    assert len(totals) == 1
+    assert totals[0]["active_count"] == 1
+    assert Decimal(totals[0]["monthly_total"]) == Decimal("100.00")    
