@@ -56,7 +56,7 @@ function LedgerPreview() {
 export default function AuthLayout({ title, subtitle, children, footer }) {
   return (
     <main className="grid min-h-screen md:grid-cols-2">
-      <aside className="ruled-paper hidden border-r-[3px] border-double border-stamp md:flex md:flex-col md:justify-between md:px-12 md:py-10">
+      <aside className="ruled-paper hidden border-r border-rule md:flex md:flex-col md:justify-between md:px-12 md:py-10">
         <Link to="/" className="font-display text-2xl font-bold">
           SubTrack
         </Link>

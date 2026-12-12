@@ -20,12 +20,20 @@
     color: var(--color-ink);
   }
   body {
+    margin: 0;
+    min-width: 320px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
   }
 }
 
@@ -35,16 +43,16 @@
     font-variant-numeric: lining-nums tabular-nums;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-sm border px-4 py-2 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-sm border px-4 py-2 text-[15px] font-semibold transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
-    @apply border-ink bg-ink text-sheet hover:bg-ink-soft;
+    @apply border-ink bg-ink text-sheet shadow-[3px_3px_0_var(--color-marigold)] hover:-translate-y-0.5 hover:bg-ink-soft active:translate-y-0 active:shadow-[1px_1px_0_var(--color-marigold)];
   }
   .btn-quiet {
-    @apply border-rule bg-transparent text-ink hover:border-ink;
+    @apply border-rule bg-sheet text-ink hover:border-ink hover:bg-white;
   }
   .field {
-    @apply mt-1 block w-full rounded-sm border border-rule bg-sheet px-3 py-2 text-base text-ink placeholder:text-pencil;
+    @apply mt-1 block min-h-11 w-full rounded-sm border border-rule bg-sheet px-3 py-2.5 text-base text-ink placeholder:text-pencil/70 transition-colors hover:border-pencil focus:border-ink;
   }
   .field-error {
     border-color: var(--color-stamp);

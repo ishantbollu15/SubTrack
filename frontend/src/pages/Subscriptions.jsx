@@ -45,7 +45,12 @@ export default function Subscriptions() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-3xl font-semibold">Subscriptions</h1>
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-pencil">
+            Entries
+          </p>
+          <h1 className="mt-1 font-display text-4xl font-semibold">Subscriptions</h1>
+        </div>
         <button className="btn btn-primary" onClick={() => setEditing("new")}>
           Add subscription
         </button>
