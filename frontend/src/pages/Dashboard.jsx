@@ -24,21 +24,7 @@ export default function Dashboard() {
 
   return (
     <div>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-pencil">
-            Overview
-          </p>
-          <h1 className="mt-1 font-display text-4xl font-semibold">
-            Your spending
-          </h1>
-        </div>
-        {data && data.totals.length > 0 && (
-          <Link to="/subscriptions?new=1" className="btn btn-primary">
-            Add subscription
-          </Link>
-        )}
-      </header>
+      <h1 className="sr-only">Dashboard</h1>
 
       {isPending && (
         <p className="text-pencil">Adding up your subscriptions…</p>
@@ -76,7 +62,7 @@ export default function Dashboard() {
           return (
             <section
               key={block.currency}
-              className={index > 0 ? "mt-14" : "mt-8"}
+              className={index > 0 ? "mt-16" : undefined}
             >
               {data.totals.length > 1 && (
                 <p className="mb-4 flex items-center gap-3">
@@ -86,35 +72,18 @@ export default function Dashboard() {
                   </span>
                 </p>
               )}
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <article className="border border-rule bg-sheet p-5">
-                  <p className="text-sm font-medium text-pencil">Per month</p>
-                  <p className="figure mt-2 text-3xl font-semibold">
-                    {formatMoney(block.monthly_total, block.currency)}
-                  </p>
-                </article>
-                <article className="border border-rule bg-sheet p-5">
-                  <p className="text-sm font-medium text-pencil">Per year</p>
-                  <p className="figure mt-2 text-3xl font-semibold">
-                    {formatMoney(block.yearly_total, block.currency)}
-                  </p>
-                </article>
-                <article className="border border-rule bg-sheet p-5 sm:col-span-2 lg:col-span-1">
-                  <p className="text-sm font-medium text-pencil">Active subscriptions</p>
-                  <p className="mt-2 font-display text-3xl font-semibold">
-                    {block.active_count}
-                  </p>
-                  {top && (
-                    <p className="mt-1 text-sm text-pencil">
-                      Largest: {top.name} ({top.percent}%)
-                    </p>
-                  )}
-                </article>
-              </div>
-              <div className="mt-7">
-                <h2 className="mb-3 font-display text-xl font-semibold">
-                  Spending by category
-                </h2>
+              <h2 className="max-w-2xl text-balance font-display text-3xl font-semibold leading-snug md:text-4xl">
+                You spend {formatMoney(block.monthly_total, block.currency)} a
+                month across {block.active_count}{" "}
+                {block.active_count === 1 ? "subscription" : "subscriptions"},{" "}
+                {formatMoney(block.yearly_total, block.currency)} a year.
+              </h2>
+              {top && (
+                <p className="mt-3 text-pencil">
+                  {top.name} is the biggest share, at {top.percent}%.
+                </p>
+              )}
+              <div className="mt-8">
                 <CategoryTable
                   currency={block.currency}
                   categories={block.by_category}
@@ -125,6 +94,17 @@ export default function Dashboard() {
             </section>
           );
         })}
+
+      {data && data.totals.length > 0 && (
+        <p className="mt-12">
+          <Link
+            to="/subscriptions"
+            className="text-sm font-medium underline underline-offset-4 hover:decoration-2"
+          >
+            Manage subscriptions
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

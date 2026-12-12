@@ -7,6 +7,7 @@ export default function CategoryTable({
   yearlyTotal,
 }) {
   const total = Number(yearlyTotal);
+  const showShare = categories.length > 1;
 
   return (
     <div className="overflow-x-auto border border-rule bg-sheet">
@@ -34,9 +35,13 @@ export default function CategoryTable({
               <tr
                 key={c.category}
                 className="border-b border-rule"
-                style={{
-                  backgroundImage: `linear-gradient(to right, rgb(29 39 72 / 0.08) ${share}%, transparent ${share}%)`,
-                }}
+                style={
+                  showShare
+                    ? {
+                        backgroundImage: `linear-gradient(to right, rgb(29 39 72 / 0.08) ${share}%, transparent ${share}%)`,
+                      }
+                    : undefined
+                }
               >
                 <th scope="row" className="px-4 py-3 font-medium">
                   {c.category}

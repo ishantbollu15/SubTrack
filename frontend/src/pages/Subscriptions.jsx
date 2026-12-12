@@ -45,12 +45,7 @@ export default function Subscriptions() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-pencil">
-            Entries
-          </p>
-          <h1 className="mt-1 font-display text-4xl font-semibold">Subscriptions</h1>
-        </div>
+        <h1 className="font-display text-3xl font-semibold">Subscriptions</h1>
         <button className="btn btn-primary" onClick={() => setEditing("new")}>
           Add subscription
         </button>
@@ -97,7 +92,7 @@ export default function Subscriptions() {
           <div
             role="group"
             aria-label="Filter by status"
-            className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-rule"
+            className="mt-8 flex flex-wrap gap-x-6 border-b border-rule"
           >
             {FILTERS.map(({ value, label }) => (
               <button
@@ -105,7 +100,7 @@ export default function Subscriptions() {
                 type="button"
                 aria-pressed={filter === value}
                 onClick={() => setFilter(value)}
-                className={`-mb-px border-b-2 pb-2 text-sm font-medium ${
+                className={`-mb-px min-h-11 border-b-2 text-sm font-medium ${
                   filter === value
                     ? "border-ink text-ink"
                     : "border-transparent text-pencil hover:text-ink"
