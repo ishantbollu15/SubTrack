@@ -16,7 +16,23 @@ DATABASE_URL = URL.create(
     database=os.getenv("DB_NAME"),
 )
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+# Hosted databases need an encrypted connection. Set DB_SSL_CA to a CA
+# bundle path to turn it on; leave it unset for local MySQL.
+connect_args = {}
+ssl_ca = os.getenv("DB_SSL_CA")
+if ssl_ca:
+    connect_args = {
+        "ssl_ca": ssl_ca,
+        "ssl_verify_cert": True,
+        "ssl_verify_identity": True,
+    }
+
+engine = create_engine(
+    DATABASE_URL,
+    pool_pre_ping=True,
+    pool_recycle=300,
+    connect_args=connect_args,
+)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
