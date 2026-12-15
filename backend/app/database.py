@@ -20,7 +20,11 @@ DATABASE_URL = URL.create(
 # bundle path to turn it on; leave it unset for local MySQL.
 connect_args = {}
 ssl_ca = os.getenv("DB_SSL_CA")
-if ssl_ca:
+if ssl_ca == "certifi":
+    import certifi
+
+    ssl_ca = certifi.where()
+if ssl_ca:    
     connect_args = {
         "ssl_ca": ssl_ca,
         "ssl_verify_cert": True,
