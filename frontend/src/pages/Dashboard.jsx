@@ -5,6 +5,7 @@ import { getErrorMessage } from "../api/client";
 import { fetchSummary } from "../api/summary";
 import CategoryTable from "../components/CategoryTable";
 import { currencyName, formatMoney } from "../utils/format";
+import SlowNotice from "../components/SlowNotice";
 
 function biggestShare(block) {
   const total = Number(block.yearly_total);
@@ -27,8 +28,11 @@ export default function Dashboard() {
       <h1 className="sr-only">Dashboard</h1>
 
       {isPending && (
-        <p className="text-pencil">Adding up your subscriptions…</p>
-      )}
+        <div>
+          <p className="text-pencil">Adding up your subscriptions…</p>
+          <SlowNotice active />
+        </div>
+     )}
 
       {isError && (
         <div role="alert" className="max-w-md border-l-4 border-stamp pl-4">

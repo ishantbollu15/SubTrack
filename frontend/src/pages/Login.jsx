@@ -6,6 +6,7 @@ import { getErrorMessage } from "../api/client";
 import AuthLayout from "../components/AuthLayout";
 import FormField from "../components/FormField";
 import { useAuth } from "../context/AuthContext";
+import SlowNotice from "../components/SlowNotice";
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -79,6 +80,7 @@ export default function Login() {
         >
           {isSubmitting ? "Logging in…" : "Log in"}
         </button>
+        <SlowNotice active={isSubmitting} />
       </form>
     </AuthLayout>
   );

@@ -7,6 +7,7 @@ from sqlalchemy.pool import StaticPool
 from app import models  # noqa: F401
 from app.database import Base, get_db
 from app.main import app
+from app.routes import auth as auth_routes
 
 test_engine = create_engine(
     "sqlite://",
@@ -21,6 +22,8 @@ TestingSessionLocal = sessionmaker(
 @pytest.fixture()
 def client():
     Base.metadata.create_all(bind=test_engine)
+    auth_routes.login_failures.events.clear()
+    auth_routes.signups.events.clear()
 
     def override_get_db():
         db = TestingSessionLocal()

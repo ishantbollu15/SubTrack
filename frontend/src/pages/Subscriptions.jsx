@@ -6,6 +6,7 @@ import { getErrorMessage } from "../api/client";
 import { listSubscriptions } from "../api/subscriptions";
 import SubscriptionForm from "../components/SubscriptionForm";
 import SubscriptionRow from "../components/SubscriptionRow";
+import SlowNotice from "../components/SlowNotice";
 
 const FILTERS = [
   { value: "all", label: "All" },
@@ -62,7 +63,12 @@ export default function Subscriptions() {
         </div>
       )}
 
-      {isPending && <p className="mt-8 text-pencil">Loading your entries…</p>}
+      {isPending && (
+        <div className="mt-8">
+          <p className="text-pencil">Loading your entries…</p>
+          <SlowNotice active />
+        </div>
+      )}  
 
       {isError && (
         <div role="alert" className="mt-8 max-w-md border-l-4 border-stamp pl-4">

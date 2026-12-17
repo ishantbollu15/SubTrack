@@ -6,6 +6,7 @@ import { getErrorMessage } from "../api/client";
 import AuthLayout from "../components/AuthLayout";
 import FormField from "../components/FormField";
 import { useAuth } from "../context/AuthContext";
+import SlowNotice from "../components/SlowNotice";
 
 export default function Register() {
   const { user, register: signUp } = useAuth();
@@ -111,6 +112,7 @@ export default function Register() {
         >
           {isSubmitting ? "Creating account…" : "Create account"}
         </button>
+        <SlowNotice active={isSubmitting} />
       </form>
     </AuthLayout>
   );
