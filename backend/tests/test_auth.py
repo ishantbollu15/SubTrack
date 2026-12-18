@@ -9,7 +9,7 @@ from app.services.security import (
     verify_password,
 )
 
-USER = {"name": "Test User", "email": "tester@gmail.com", "password": "testpass123"}
+USER = {"name": "Test User", "email": "tester@gmail.com", "password": "Testpass123!"}
 
 
 def register(client, **overrides):
@@ -97,10 +97,10 @@ def test_expired_token_rejected(client):
 
 
 def test_password_is_hashed():
-    hashed = hash_password("testpass123")
-    assert hashed != "testpass123"
+    hashed = hash_password("Testpass123!")
+    assert hashed != "Testpass123!"
     assert hashed.startswith("$argon2")
-    assert verify_password("testpass123", hashed)
+    assert verify_password("Testpass123!", hashed)
     assert not verify_password("wrongpass", hashed)
 
 

@@ -1,7 +1,7 @@
 from app.routes import auth as auth_routes
 from app.services.rate_limit import RateLimiter
 
-USER = {"name": "Test User", "email": "limit@example.com", "password": "testpass123"}
+USER = {"name": "Test User", "email": "limit@example.com", "password": "Testpass123!"}
 
 
 def login(client, email, password):

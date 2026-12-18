@@ -7,6 +7,7 @@ import AuthLayout from "../components/AuthLayout";
 import FormField from "../components/FormField";
 import { useAuth } from "../context/AuthContext";
 import SlowNotice from "../components/SlowNotice";
+import PasswordStrength from "../components/PasswordStrength";
 
 export default function Register() {
   const { user, register: signUp } = useAuth();
@@ -15,8 +16,11 @@ export default function Register() {
     register,
     handleSubmit,
     getValues,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm();
+
+  const passwordValue = watch("password", "");
 
   if (user) return <Navigate to="/" replace />;
 
@@ -97,6 +101,7 @@ export default function Register() {
           })}
           error={errors.confirmPassword}
         />
+        <PasswordStrength password={passwordValue} />
         {serverError && (
           <p
             role="alert"

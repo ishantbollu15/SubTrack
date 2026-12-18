@@ -4,10 +4,10 @@ from decimal import Decimal
 def make_user(client, email):
     client.post(
         "/auth/register",
-        json={"name": "User", "email": email, "password": "testpass123"},
+        json={"name": "User", "email": email, "password": "Testpass123!"},
     )
     token = client.post(
-        "/auth/login", data={"username": email, "password": "testpass123"}
+        "/auth/login", data={"username": email, "password": "Testpass123!"}
     ).json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
