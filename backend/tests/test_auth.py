@@ -1,3 +1,11 @@
+from sqlalchemy import func, select
+
+from app.database import get_db
+from app.main import app
+from app.models.notification import Notification
+from app.models.price_history import PriceHistory
+from app.models.subscription import Subscription
+from app.models.user import User
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -114,3 +122,299 @@ def test_cors_allows_react_origin(client):
     )
     assert r.status_code == 200
     assert r.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_delete_account_success(client):
+    register(client)
+    token = login(client).json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.request(
+        "DELETE",
+        "/auth/me",
+        json={"password": USER["password"]},
+        headers=headers,
+    )
+
+    assert response.status_code == 204
+
+    # The deleted user's existing token must no longer work.
+    assert client.get("/auth/me", headers=headers).status_code == 401
+
+
+def test_delete_account_wrong_password(client):
+    register(client)
+    headers = auth_header(client)
+
+    response = client.request(
+        "DELETE",
+        "/auth/me",
+        json={"password": "Wrongpass123!"},
+        headers=headers,
+    )
+
+    assert response.status_code == 400
+
+    # Account must still exist.
+    assert client.get("/auth/me", headers=headers).status_code == 200
+
+
+def test_delete_account_without_authentication(client):
+    response = client.request(
+        "DELETE",
+        "/auth/me",
+        json={"password": USER["password"]},
+    )
+
+    assert response.status_code == 401
+
+
+def test_delete_account_removes_related_data(client):
+    register(client)
+
+    token = login(client).json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Create a subscription.
+    subscription_response = client.post(
+        "/subscriptions",
+        json={
+            "name": "Netflix",
+            "amount": "649.00",
+            "currency": "INR",
+            "billing_cycle": "monthly",
+            "start_date": "2026-01-15",
+        },
+        headers=headers,
+    )
+    assert subscription_response.status_code == 201
+    subscription_id = subscription_response.json()["id"]
+
+    # Create a price-history record by changing the amount.
+    history_response = client.patch(
+        f"/subscriptions/{subscription_id}",
+        json={"amount": "799.00"},
+        headers=headers,
+    )
+    assert history_response.status_code == 200
+
+    # Access the same test database session used by the API.
+    db_generator = app.dependency_overrides[get_db]()
+    db = next(db_generator)
+
+    try:
+        user = db.scalar(
+            select(User).where(User.email == USER["email"])
+        )
+
+        db.add(
+            Notification(
+                user_id=user.id,
+                subscription_id=subscription_id,
+                message="Netflix renewal reminder",
+            )
+        )
+        db.commit()
+
+        assert db.scalar(
+            select(func.count()).select_from(Subscription)
+        ) == 1
+        assert db.scalar(
+            select(func.count()).select_from(Notification)
+        ) == 1
+        assert db.scalar(
+            select(func.count()).select_from(PriceHistory)
+        ) == 1
+
+        # Delete the account.
+        response = client.request(
+            "DELETE",
+            "/auth/me",
+            json={"password": USER["password"]},
+            headers=headers,
+        )
+
+        assert response.status_code == 204
+
+        # Verify all associated records are gone.
+        assert db.scalar(
+            select(func.count()).select_from(User)
+        ) == 0
+        assert db.scalar(
+            select(func.count()).select_from(Subscription)
+        ) == 0
+        assert db.scalar(
+            select(func.count()).select_from(Notification)
+        ) == 0
+        assert db.scalar(
+            select(func.count()).select_from(PriceHistory)
+        ) == 0
+
+    finally:
+        try:
+            next(db_generator)
+        except StopIteration:
+            pass
+
+
+def test_export_account_data_includes_all_user_data(client):
+    register(client)
+    headers = {
+        "Authorization": f"Bearer {login(client).json()['access_token']}"
+    }
+
+    # Create a subscription.
+    response = client.post(
+        "/subscriptions",
+        json={
+            "name": "Netflix",
+            "amount": "649.00",
+            "currency": "INR",
+            "billing_cycle": "monthly",
+            "start_date": "2026-01-15",
+        },
+        headers=headers,
+    )
+    assert response.status_code == 201
+    subscription_id = response.json()["id"]
+
+    # Create price history by changing the subscription amount.
+    response = client.patch(
+        f"/subscriptions/{subscription_id}",
+        json={"amount": "799.00"},
+        headers=headers,
+    )
+    assert response.status_code == 200
+
+    # Add a notification to the test database.
+    db_generator = app.dependency_overrides[get_db]()
+    db = next(db_generator)
+
+    try:
+        user = db.scalar(select(User).where(User.email == USER["email"]))
+        db.add(
+            Notification(
+                user_id=user.id,
+                subscription_id=subscription_id,
+                message="Netflix renewal reminder",
+            )
+        )
+        db.commit()
+    finally:
+        try:
+            next(db_generator)
+        except StopIteration:
+            pass
+
+    # Download the export.
+    response = client.get("/auth/me/export", headers=headers)
+
+    assert response.status_code == 200
+    assert "attachment" in response.headers["content-disposition"]
+    assert "subtrack-data-export.json" in response.headers["content-disposition"]
+    assert response.headers["cache-control"] == "no-store"
+
+    data = response.json()
+
+    # Profile.
+    assert data["profile"]["email"] == USER["email"]
+    assert data["profile"]["name"] == USER["name"]
+
+    # Subscription and price history.
+    assert len(data["subscriptions"]) == 1
+    subscription = data["subscriptions"][0]
+    assert subscription["name"] == "Netflix"
+    assert subscription["amount"] == 799.0
+    assert len(subscription["price_history"]) == 1
+    assert subscription["price_history"][0]["old_amount"] == 649.0
+    assert subscription["price_history"][0]["new_amount"] == 799.0
+
+    # Notifications.
+    assert len(data["notifications"]) == 1
+    assert data["notifications"][0]["message"] == "Netflix renewal reminder"
+
+    # Sensitive information must never appear.
+    assert "hashed_password" not in str(data)
+    assert "access_token" not in str(data)
+    assert USER["password"] not in str(data)
+
+
+def test_export_account_data_requires_authentication(client):
+    response = client.get("/auth/me/export")
+
+    assert response.status_code == 401
+
+
+def test_export_account_data_only_contains_current_users_data(client):
+    # Register and create the first user's subscription.
+    register(client)
+    first_token = login(client).json()["access_token"]
+    first_headers = {"Authorization": f"Bearer {first_token}"}
+
+    response = client.post(
+        "/subscriptions",
+        json={
+            "name": "Netflix",
+            "amount": "649.00",
+            "currency": "INR",
+            "billing_cycle": "monthly",
+            "start_date": "2026-01-15",
+        },
+        headers=first_headers,
+    )
+    assert response.status_code == 201
+
+    # Register a second user and create a different subscription.
+    second_user = {
+        "name": "Second User",
+        "email": "second@gmail.com",
+        "password": "Secondpass123!",
+    }
+    response = register(client, **second_user)
+    assert response.status_code == 201
+
+    second_token = login(
+        client,
+        email=second_user["email"],
+        password=second_user["password"],
+    ).json()["access_token"]
+    second_headers = {"Authorization": f"Bearer {second_token}"}
+
+    response = client.post(
+        "/subscriptions",
+        json={
+            "name": "Spotify",
+            "amount": "119.00",
+            "currency": "INR",
+            "billing_cycle": "monthly",
+            "start_date": "2026-02-01",
+        },
+        headers=second_headers,
+    )
+    assert response.status_code == 201
+
+    # First user must only receive their own data.
+    export = client.get("/auth/me/export", headers=first_headers)
+
+    assert export.status_code == 200
+    data = export.json()
+
+    assert data["profile"]["email"] == USER["email"]
+    assert [item["name"] for item in data["subscriptions"]] == ["Netflix"]
+    assert "Spotify" not in str(data)
+
+
+def test_export_account_data_with_empty_account(client):
+    register(client)
+    token = login(client).json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.get("/auth/me/export", headers=headers)
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["profile"]["email"] == USER["email"]
+    assert data["subscriptions"] == []
+    assert data["notifications"] == []
