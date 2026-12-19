@@ -1,6 +1,8 @@
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation } from "react-router";
+import { motion } from "motion/react";
+import { EASE } from "../utils/motion";
 
 import { useAuth } from "../context/AuthContext";
 
@@ -10,11 +12,10 @@ const NAV_ITEMS = [
 ];
 
 function navClass({ isActive }) {
-  return `flex min-h-11 items-center text-[15px] font-medium ${
-    isActive
-      ? "text-ink underline decoration-2 underline-offset-4"
-      : "text-pencil hover:text-ink"
-  }`;
+  return `flex min-h-11 items-center text-[15px] font-medium ${isActive
+    ? "text-ink underline decoration-2 underline-offset-4"
+    : "text-pencil hover:text-ink"
+    }`;
 }
 
 function SidebarContent({ onNavigate }) {
@@ -52,6 +53,7 @@ function SidebarContent({ onNavigate }) {
 
 export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
 
   return (
     <div className="min-h-screen">
@@ -91,7 +93,14 @@ export default function AppLayout() {
 
       <main className="md:pl-56">
         <div className="max-w-5xl px-5 py-8 md:px-12 md:py-14">
-          <Outlet />
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE }}
+          >
+            <Outlet />
+          </motion.div>
         </div>
       </main>
     </div>

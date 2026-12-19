@@ -8,6 +8,7 @@ import { AuthProvider } from "./context/AuthContext";
 import "@fontsource-variable/bitter";
 import "@fontsource-variable/commissioner";
 import "./index.css";
+import { MotionConfig } from "motion/react";
 
 const queryClient = new QueryClient({
   defaultOptions: {

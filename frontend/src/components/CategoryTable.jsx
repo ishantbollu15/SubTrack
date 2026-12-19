@@ -1,3 +1,6 @@
+import { motion } from "motion/react";
+
+import { fadeUp, stagger } from "../utils/motion";
 import { currencyName, formatMoney } from "../utils/format";
 
 export default function CategoryTable({
@@ -28,12 +31,16 @@ export default function CategoryTable({
             </th>
           </tr>
         </thead>
-        <tbody>
+
+        <motion.tbody variants={stagger} initial="hidden" animate="show">
           {categories.map((c) => {
-            const share = total > 0 ? (Number(c.yearly_cost) / total) * 100 : 0;
+            const share =
+              total > 0 ? (Number(c.yearly_cost) / total) * 100 : 0;
+
             return (
-              <tr
+              <motion.tr
                 key={c.category}
+                variants={fadeUp}
                 className="border-b border-rule"
                 style={
                   showShare
@@ -52,10 +59,11 @@ export default function CategoryTable({
                 <td className="figure px-4 py-3 text-right text-pencil">
                   {formatMoney(c.yearly_cost, currency)}
                 </td>
-              </tr>
+              </motion.tr>
             );
           })}
-        </tbody>
+        </motion.tbody>
+
         <tfoot>
           <tr className="border-b-[3px] border-double border-ink">
             <th scope="row" className="px-4 py-3 font-semibold">
