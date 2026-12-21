@@ -97,20 +97,79 @@ export default function Dashboard() {
         </div>
       )}
 
+
       {data && data.totals.length === 0 && (
-        <div className="max-w-md">
-          <p className="font-display text-3xl font-semibold">
-            Nothing tracked yet.
+        <section
+          aria-labelledby="empty-dashboard-heading"
+          className="max-w-2xl border border-rule bg-sheet p-6 sm:p-8"
+        >
+          <p className="text-sm font-semibold uppercase tracking-widest text-stamp">
+            Your financial overview starts here
           </p>
 
-          <p className="mt-2 text-pencil">
-            Add your first subscription and this page will total it up.
+          <h2
+            id="empty-dashboard-heading"
+            className="mt-4 font-display text-2xl font-semibold leading-snug sm:text-3xl"
+          >
+            Every recurring expense deserves a place.
+          </h2>
+
+          <p className="mt-3 max-w-lg leading-relaxed text-pencil">
+            Start tracking your subscriptions to understand where your
+            money goes each month and how much you spend throughout the year.
           </p>
 
-          <Link to="/subscriptions?new=1" className="btn btn-primary mt-5">
-            Add a subscription
+          <div className="mt-8 space-y-5">
+            <div className="flex items-start gap-4">
+              <span className="font-display text-xl font-semibold text-stamp">
+                01
+              </span>
+              <div>
+                <h3 className="font-semibold text-ink">
+                  Add your subscriptions
+                </h3>
+                <p className="mt-1 text-sm text-pencil">
+                  Enter services such as streaming, software and memberships.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <span className="font-display text-xl font-semibold text-stamp">
+                02
+              </span>
+              <div>
+                <h3 className="font-semibold text-ink">
+                  Track recurring costs
+                </h3>
+                <p className="mt-1 text-sm text-pencil">
+                  Keep an overview of your active subscriptions and expenses.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <span className="font-display text-xl font-semibold text-stamp">
+                03
+              </span>
+              <div>
+                <h3 className="font-semibold text-ink">
+                  Understand your spending
+                </h3>
+                <p className="mt-1 text-sm text-pencil">
+                  See monthly totals, yearly costs and category breakdowns.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <Link
+            to="/subscriptions?new=1"
+            className="btn btn-primary mt-8"
+          >
+            Add your first subscription
           </Link>
-        </div>
+        </section>
       )}
 
       {data &&
@@ -133,7 +192,7 @@ export default function Dashboard() {
                     ease: [0.22, 1, 0.36, 1],
                   }
               }
-              className={index > 0 ? "mt-16" : undefined}
+              className={index > 0 ? "mt-10 sm:mt-16" : undefined}
             >
               {data.totals.length > 1 && (
                 <p className="mb-4 flex items-center gap-3">
@@ -145,7 +204,7 @@ export default function Dashboard() {
                 </p>
               )}
 
-              <h2 className="max-w-2xl text-balance font-display text-3xl font-semibold leading-snug md:text-4xl">
+              <h2 className="max-w-2xl text-balance font-display text-2xl font-semibold leading-snug sm:text-3xl md:text-4xl">
                 You spend{" "}
                 <AnimatedMoney
                   amount={block.monthly_total}

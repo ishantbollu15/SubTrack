@@ -20,7 +20,7 @@ const CYCLE_LABEL = {
 };
 
 const ACTION =
-  "text-sm font-medium underline underline-offset-4 hover:decoration-2 disabled:opacity-50";
+  "inline-flex min-h-11 items-center px-1 text-sm font-medium underline underline-offset-4 hover:decoration-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 function StatusMark({ subscription: s, shouldReduceMotion }) {
   const isActive = s.status === "active";

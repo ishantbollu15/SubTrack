@@ -130,16 +130,44 @@ export default function Subscriptions() {
         </div>
       )}
 
+
       {data && subscriptions.length === 0 && !editing && (
-        <div className="mt-10 max-w-md">
-          <p className="font-display text-2xl font-semibold">
-            Nothing tracked yet.
+        <section
+          aria-labelledby="empty-subscriptions-heading"
+          className="mt-10 max-w-2xl border border-rule bg-sheet p-6 sm:p-8"
+        >
+          <p className="text-sm font-semibold uppercase tracking-widest text-stamp">
+            Start your subscription ledger
           </p>
 
-          <p className="mt-2 text-pencil">
-            Add what you pay for once and the dashboard totals it for you.
+          <h2
+            id="empty-subscriptions-heading"
+            className="mt-4 font-display text-2xl font-semibold"
+          >
+            Nothing tracked yet.
+          </h2>
+
+          <p className="mt-3 max-w-lg leading-relaxed text-pencil">
+            Add the services and memberships you pay for regularly.
+            SubTrack will organise their costs and help you understand
+            your recurring expenses.
           </p>
-        </div>
+
+          <ul className="mt-6 space-y-3 text-sm text-pencil">
+            <li className="flex gap-3">
+              <span className="font-semibold text-stamp">01</span>
+              Service name, category and amount.
+            </li>
+            <li className="flex gap-3">
+              <span className="font-semibold text-stamp">02</span>
+              Billing frequency and currency.
+            </li>
+            <li className="flex gap-3">
+              <span className="font-semibold text-stamp">03</span>
+              Subscription status and price history.
+            </li>
+          </ul>
+        </section>
       )}
 
       {subscriptions.length > 0 && (
@@ -171,7 +199,7 @@ export default function Subscriptions() {
             </p>
           ) : (
             <div className="mt-6 overflow-x-auto border border-rule bg-sheet">
-              <table className="w-full text-left">
+              <table className="w-full min-w-[620px] text-left">
                 <caption className="sr-only">
                   Your subscriptions
                 </caption>

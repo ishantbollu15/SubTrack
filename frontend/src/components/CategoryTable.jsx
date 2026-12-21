@@ -14,8 +14,13 @@ export default function CategoryTable({
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div className="overflow-x-auto border border-rule bg-sheet">
-      <table className="w-full text-left">
+    <div
+      role="region"
+      aria-label={`Spending breakdown for ${currencyName(currency)}`}
+      tabIndex={0}
+      className="overflow-x-auto border border-rule bg-sheet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+    >
+      <table className="w-full min-w-[480px] text-left">
         <caption className="sr-only">
           Spending by category in {currencyName(currency)}
         </caption>
@@ -47,11 +52,11 @@ export default function CategoryTable({
                 style={
                   showShare
                     ? {
-                        backgroundImage: `linear-gradient(to right, rgb(29 39 72 / 0.08) ${share}%, transparent ${share}%)`,
-                        backgroundSize: shouldReduceMotion
-                          ? "100% 100%"
-                          : undefined,
-                      }
+                      backgroundImage: `linear-gradient(to right, rgb(29 39 72 / 0.08) ${share}%, transparent ${share}%)`,
+                      backgroundSize: shouldReduceMotion
+                        ? "100% 100%"
+                        : undefined,
+                    }
                     : undefined
                 }
                 initial={
@@ -66,10 +71,10 @@ export default function CategoryTable({
                   shouldReduceMotion
                     ? { duration: 0 }
                     : {
-                        duration: 0.8,
-                        delay: 0.2,
-                        ease: [0.22, 1, 0.36, 1],
-                      }
+                      duration: 0.8,
+                      delay: 0.2,
+                      ease: [0.22, 1, 0.36, 1],
+                    }
                 }
               >
                 <th scope="row" className="px-4 py-3 font-medium">
