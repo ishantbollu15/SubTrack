@@ -13,6 +13,7 @@ import { getErrorMessage } from "../api/client";
 import { fetchSummary } from "../api/summary";
 import CategoryTable from "../components/CategoryTable";
 import UpcomingRenewals from "../components/UpcomingRenewals";
+import RenewalsCalendar from "../components/RenewalsCalendar";
 import { currencyName, formatMoney } from "../utils/format";
 import SlowNotice from "../components/SlowNotice";
 import DashboardSkeleton from "../components/DashboardSkeleton";
@@ -282,8 +283,9 @@ export default function Dashboard() {
 
       {data && data.totals.length > 0 && (
         <>
-          <div className="mt-10 sm:mt-16">
+          <div className="mt-10 sm:mt-16 space-y-6">
             <UpcomingRenewals />
+            <RenewalsCalendar />
           </div>
 
           <p className="mt-12">
