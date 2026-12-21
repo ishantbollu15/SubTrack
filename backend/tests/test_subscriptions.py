@@ -11,6 +11,15 @@ SUB = {
 }
 
 
+def freeze_today(monkeypatch):
+    class FrozenDate(date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 12, 21)
+
+    monkeypatch.setattr("app.services.renewals.date", FrozenDate)
+
+
 def make_user(client, email):
     client.post(
         "/auth/register",
@@ -146,6 +155,7 @@ def test_filter_by_status(client):
     r = client.get("/subscriptions", params={"status": "active"}, headers=a)
     assert [s["name"] for s in r.json()] == ["Active one"]
 
+
 def test_invalid_status_rejected(client):
     a = make_user(client, "a@gmail.com")
     assert create(client, a, status="deleted").status_code == 422
@@ -173,4 +183,86 @@ def test_patch_null_status_rejected(client):
     a = make_user(client, "a@gmail.com")
     sub_id = create(client, a).json()["id"]
     r = client.patch(f"/subscriptions/{sub_id}", json={"status": None}, headers=a)
-    assert r.status_code == 422    
+    assert r.status_code == 422
+
+
+def test_create_includes_next_renewal_date(client, monkeypatch):
+    freeze_today(monkeypatch)
+    headers = make_user(client, "renewal-create@gmail.com")
+
+    r = create(
+        client,
+        headers,
+        start_date="2026-12-15",
+    )
+
+    assert r.status_code == 201
+    assert r.json()["next_renewal_date"] == "2027-01-15"
+
+
+def test_list_includes_next_renewal_dates(client, monkeypatch):
+    freeze_today(monkeypatch)
+    headers = make_user(client, "renewal-list@gmail.com")
+
+    create(
+        client,
+        headers,
+        name="Active subscription",
+        start_date="2026-12-15",
+    )
+    create(
+        client,
+        headers,
+        name="Paused subscription",
+        start_date="2026-12-15",
+        status="paused",
+    )
+
+    r = client.get("/subscriptions", headers=headers)
+
+    assert r.status_code == 200
+
+    subscriptions = {item["name"]: item for item in r.json()}
+
+    assert subscriptions["Active subscription"]["next_renewal_date"] == "2027-01-15"
+    assert subscriptions["Paused subscription"]["next_renewal_date"] is None
+
+
+def test_cancelled_subscription_has_no_next_renewal_date(client):
+    headers = make_user(client, "renewal-cancel@gmail.com")
+
+    r = create(
+        client,
+        headers,
+        status="cancelled",
+        start_date="2026-12-15",
+    )
+
+    assert r.status_code == 201
+    assert r.json()["next_renewal_date"] is None
+
+
+def test_reactivated_subscription_gets_next_renewal_date(client, monkeypatch):
+    freeze_today(monkeypatch)
+    headers = make_user(client, "renewal-reactivate@gmail.com")
+
+    r = create(
+        client,
+        headers,
+        status="paused",
+        start_date="2026-12-15",
+    )
+
+    sub_id = r.json()["id"]
+    url = f"/subscriptions/{sub_id}"
+
+    assert r.json()["next_renewal_date"] is None
+
+    r = client.patch(
+        url,
+        json={"status": "active"},
+        headers=headers,
+    )
+
+    assert r.status_code == 200
+    assert r.json()["next_renewal_date"] == "2027-01-15"

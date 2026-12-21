@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
-from app.services import calculations
+from app.services import calculations, renewals
 
 from pydantic import (
     BaseModel,
@@ -91,6 +91,18 @@ class SubscriptionOut(SubscriptionBase):
     @property
     def yearly_cost(self) -> Decimal:
         return calculations.yearly_cost(self.amount, self.billing_cycle)
+
+    @computed_field
+    @property
+    def next_renewal_date(self) -> date | None:
+        if self.status != "active":
+            return None
+
+        return renewals.get_next_renewal_date(
+            self.start_date,
+            self.billing_cycle,
+        )
+
 
 class PriceHistoryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
