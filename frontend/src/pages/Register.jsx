@@ -8,6 +8,7 @@ import FormField from "../components/FormField";
 import { useAuth } from "../context/AuthContext";
 import SlowNotice from "../components/SlowNotice";
 import PasswordStrength from "../components/PasswordStrength";
+import AuthSubmitButton from "../components/AuthSubmitButton";
 
 export default function Register() {
   const { user, register: signUp } = useAuth();
@@ -110,13 +111,12 @@ export default function Register() {
             {serverError}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="btn btn-primary w-full"
+        <AuthSubmitButton
+          isLoading={isSubmitting}
+          loadingText="Creating account..."
         >
-          {isSubmitting ? "Creating account…" : "Create account"}
-        </button>
+          Create account
+        </AuthSubmitButton>
         <SlowNotice active={isSubmitting} />
       </form>
     </AuthLayout>

@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from "motion/react";
 
 const rules = [
   {
@@ -27,6 +28,10 @@ const rules = [
 ];
 
 export default function PasswordStrength({ password = "" }) {
+  const shouldReduceMotion = useReducedMotion();
+
+  if (!password) return null;
+
   const passedCount = rules.filter((rule) => rule.test(password)).length;
   const isTooLong = password.length > 128;
 
@@ -43,39 +48,101 @@ export default function PasswordStrength({ password = "" }) {
     : strength === "Weak"
       ? "bg-red-500"
       : strength === "Medium"
-        ? "bg-yellow-500"
-        : "bg-green-500";
+        ? "bg-amber-500"
+        : "bg-emerald-600";
 
-  if (!password) return null;
+  const textColor = isTooLong
+    ? "text-red-600"
+    : strength === "Weak"
+      ? "text-red-600"
+      : strength === "Medium"
+        ? "text-amber-700"
+        : "text-emerald-700";
+
+  const progress = isTooLong
+    ? 100
+    : (passedCount / rules.length) * 100;
 
   return (
-    <div className="mt-3 space-y-2">
+    <motion.div
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="mt-3 space-y-3"
+    >
       <div className="flex items-center justify-between text-sm">
-        <span className="font-medium">Password strength</span>
-        <span>{strength}</span>
+        <span className="font-medium text-ink">
+          Password strength
+        </span>
+
+        <motion.span
+          key={strength}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`font-semibold ${textColor}`}
+        >
+          {strength}
+        </motion.span>
       </div>
 
-      <div className="h-2 overflow-hidden rounded-full bg-gray-200">
-        <div
-          className={`h-full rounded-full transition-all duration-300 ${strengthColor}`}
-          style={{ width: `${(passedCount / rules.length) * 100}%` }}
+      {/* Animated strength bar */}
+      <div
+        className="h-2 overflow-hidden rounded-full bg-gray-200"
+        role="progressbar"
+        aria-label="Password strength"
+        aria-valuemin={0}
+        aria-valuemax={6}
+        aria-valuenow={passedCount}
+      >
+        <motion.div
+          className={`h-full rounded-full ${strengthColor}`}
+          animate={{ width: `${progress}%` }}
+          transition={
+            shouldReduceMotion
+              ? { duration: 0 }
+              : {
+                  duration: 0.35,
+                  ease: [0.22, 1, 0.36, 1],
+                }
+          }
         />
       </div>
 
-      <ul className="space-y-1 text-sm">
+      {/* Animated password requirements */}
+      <ul className="space-y-1.5 text-sm">
         {rules.map((rule) => {
           const passed = rule.test(password);
 
           return (
-            <li
+            <motion.li
               key={rule.label}
-              className={passed ? "text-green-600" : "text-gray-500"}
+              layout
+              className={`flex items-center gap-2 ${
+                passed ? "text-emerald-700" : "text-slate-600"
+              }`}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.2 }
+              }
             >
-              {passed ? "✓" : "○"} {rule.label}
-            </li>
+              <motion.span
+                key={passed ? "passed" : "pending"}
+                initial={
+                  shouldReduceMotion
+                    ? false
+                    : { scale: 0.7, opacity: 0.5 }
+                }
+                animate={{ scale: 1, opacity: 1 }}
+                className="inline-flex w-4 justify-center font-semibold"
+              >
+                {passed ? "✓" : "○"}
+              </motion.span>
+
+              {rule.label}
+            </motion.li>
           );
         })}
       </ul>
-    </div>
+    </motion.div>
   );
 }

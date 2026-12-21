@@ -6,6 +6,7 @@ import { getErrorMessage } from "../api/client";
 import { createSubscription, updateSubscription } from "../api/subscriptions";
 import useRefreshSubscriptions from "../hooks/useRefreshSubscriptions";
 import FormField from "./FormField";
+import { useToast } from "../context/ToastContext";
 
 const CYCLES = [
   { value: "weekly", label: "Every week" },
@@ -62,6 +63,7 @@ function toPayload(values) {
 
 export default function SubscriptionForm({ subscription, categories, onDone }) {
   const refresh = useRefreshSubscriptions();
+  const { notify } = useToast();
   const [serverError, setServerError] = useState("");
   const {
     register,
@@ -74,12 +76,28 @@ export default function SubscriptionForm({ subscription, categories, onDone }) {
       subscription
         ? updateSubscription(subscription.id, payload)
         : createSubscription(payload),
+
     onSuccess: () => {
       refresh();
+
+      notify(
+        subscription
+          ? "Subscription updated successfully"
+          : "Subscription added successfully"
+      );
+
       onDone();
     },
-    onError: (error) =>
-      setServerError(getErrorMessage(error, "Could not save this entry")),
+
+    onError: (error) => {
+      const message = getErrorMessage(
+        error,
+        "Could not save this entry"
+      );
+
+      setServerError(message);
+      notify(message, "error");
+    },
   });
 
   const onSubmit = (values) => {

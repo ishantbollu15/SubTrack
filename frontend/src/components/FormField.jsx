@@ -15,7 +15,7 @@ export default function FormField({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium">
+      <label htmlFor={id} className="block text-sm font-semibold text-ink">
         {label}
       </label>
 
@@ -24,8 +24,9 @@ export default function FormField({
           id={id}
           type={inputType}
           aria-invalid={error ? "true" : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
           className={`field ${error ? "field-error" : ""} ${
-            isPassword ? "pr-16" : ""
+            isPassword ? "pr-12" : ""
           }`}
           {...registration}
           {...rest}
@@ -37,10 +38,9 @@ export default function FormField({
             onClick={() => setShowPassword((previous) => !previous)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-ink"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-sm p-1 text-ink transition-colors hover:text-stamp focus-visible:outline-2 focus-visible:outline-stamp"
           >
             {showPassword ? (
-              // Eye-off icon
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="20"
@@ -51,6 +51,7 @@ export default function FormField({
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                aria-hidden="true"
               >
                 <path d="M3 3l18 18" />
                 <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
@@ -58,7 +59,6 @@ export default function FormField({
                 <path d="M6.6 6.6C4.5 7.8 3.3 9.7 3 12c.7 2.5 4 7 9 7 1.1 0 2.1-.2 3-.6" />
               </svg>
             ) : (
-              // Eye icon
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="20"
@@ -69,6 +69,7 @@ export default function FormField({
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                aria-hidden="true"
               >
                 <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
                 <circle cx="12" cy="12" r="3" />
@@ -79,8 +80,12 @@ export default function FormField({
       </div>
 
       {error && (
-        <p className="mt-1 text-sm text-red-600" role="alert">
-          {error}
+        <p
+          id={`${id}-error`}
+          className="mt-1 text-sm text-red-700"
+          role="alert"
+        >
+          {error.message}
         </p>
       )}
     </div>
