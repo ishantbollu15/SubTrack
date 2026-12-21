@@ -12,6 +12,7 @@ import { useEffect } from "react";
 import { getErrorMessage } from "../api/client";
 import { fetchSummary } from "../api/summary";
 import CategoryTable from "../components/CategoryTable";
+import UpcomingRenewals from "../components/UpcomingRenewals";
 import { currencyName, formatMoney } from "../utils/format";
 import SlowNotice from "../components/SlowNotice";
 import DashboardSkeleton from "../components/DashboardSkeleton";
@@ -280,14 +281,20 @@ export default function Dashboard() {
         })}
 
       {data && data.totals.length > 0 && (
-        <p className="mt-12">
-          <Link
-            to="/subscriptions"
-            className="text-sm font-medium underline underline-offset-4 hover:decoration-2"
-          >
-            Manage subscriptions
-          </Link>
-        </p>
+        <>
+          <div className="mt-10 sm:mt-16">
+            <UpcomingRenewals />
+          </div>
+
+          <p className="mt-12">
+            <Link
+              to="/subscriptions"
+              className="text-sm font-medium underline underline-offset-4 hover:decoration-2"
+            >
+              Manage subscriptions
+            </Link>
+          </p>
+        </>
       )}
     </div>
   );
