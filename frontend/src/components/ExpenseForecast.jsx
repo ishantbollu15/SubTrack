@@ -35,6 +35,24 @@ function ForecastTooltip({ active, payload, label, currency }) {
   );
 }
 
+function ForecastInsight({ label, value, description }) {
+  return (
+    <div className="border border-rule bg-white/40 p-4 sm:p-5">
+      <p className="text-xs font-medium uppercase tracking-wider text-pencil">
+        {label}
+      </p>
+
+      <p className="mt-2 font-display text-xl font-semibold text-ink sm:text-2xl">
+        {value}
+      </p>
+
+      <p className="mt-1 text-xs text-pencil">
+        {description}
+      </p>
+    </div>
+  );
+}
+
 function CurrencyForecast({ currency, months }) {
   const chartData = months.map((month) => {
     const currencyTotal = month.currencies.find(
@@ -46,6 +64,22 @@ function CurrencyForecast({ currency, months }) {
       total: Number(currencyTotal?.total ?? 0),
     };
   });
+
+  const forecastTotal = chartData.reduce(
+    (sum, month) => sum + month.total,
+    0,
+  );
+
+  const monthlyAverage = forecastTotal / 12;
+
+  const highestAmount = Math.max(
+    ...chartData.map((month) => month.total),
+  );
+
+  const highestMonth =
+    highestAmount > 0
+      ? chartData.find((month) => month.total === highestAmount)?.month
+      : null;
 
   return (
     <section className="mt-8 first:mt-0">
@@ -62,8 +96,32 @@ function CurrencyForecast({ currency, months }) {
         </p>
       </div>
 
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <ForecastInsight
+          label="12-month total"
+          value={formatMoney(forecastTotal, currency)}
+          description="Projected subscription spending"
+        />
+
+        <ForecastInsight
+          label="Monthly average"
+          value={formatMoney(monthlyAverage, currency)}
+          description="Average projected expense"
+        />
+
+        <ForecastInsight
+          label="Highest spending month"
+          value={highestMonth ?? "—"}
+          description={
+            highestMonth
+              ? formatMoney(highestAmount, currency)
+              : "No projected expenses"
+          }
+        />
+      </div>
+
       <div
-        className="h-64 w-full"
+        className="mt-6 h-64 w-full"
         role="img"
         aria-label={`12-month ${currency} subscription expense forecast`}
       >

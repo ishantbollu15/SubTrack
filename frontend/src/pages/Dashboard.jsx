@@ -17,6 +17,7 @@ import RenewalsCalendar from "../components/RenewalsCalendar";
 import { currencyName, formatMoney } from "../utils/format";
 import SlowNotice from "../components/SlowNotice";
 import DashboardSkeleton from "../components/DashboardSkeleton";
+import SmartSpendingInsights from "../components/SmartSpendingInsights";
 
 const ExpenseForecast = lazy(
   () => import("../components/ExpenseForecast"),
@@ -295,6 +296,8 @@ export default function Dashboard() {
           >
             <ExpenseForecast forecast={data.forecast} />
           </Suspense>
+
+          <SmartSpendingInsights summary={data} />
 
           <div className="mt-10 sm:mt-16 space-y-6">
             <UpcomingRenewals />
