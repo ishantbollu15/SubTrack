@@ -7,7 +7,7 @@ from app.dependencies import get_current_user
 from app.models.subscription import Subscription
 from app.models.user import User
 from app.schemas.summary import SummaryOut
-from app.services import calculations
+from app.services import calculations, forecast
 
 router = APIRouter(prefix="/summary", tags=["summary"])
 
@@ -25,4 +25,8 @@ def get_summary(
             )
         )
     )
-    return calculations.build_summary(subscriptions)
+
+    return {
+        **calculations.build_summary(subscriptions),
+        "forecast": forecast.build_forecast(subscriptions),
+    }

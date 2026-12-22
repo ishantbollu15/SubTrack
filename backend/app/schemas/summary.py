@@ -17,5 +17,20 @@ class CurrencySummary(BaseModel):
     by_category: list[CategoryCost]
 
 
+class ForecastCurrencyTotal(BaseModel):
+    currency: str
+    total: Decimal
+
+
+class ForecastMonth(BaseModel):
+    month: str
+    currencies: list[ForecastCurrencyTotal]
+
+
+class ForecastOut(BaseModel):
+    months: list[ForecastMonth]
+
+
 class SummaryOut(BaseModel):
     totals: list[CurrencySummary]
+    forecast: ForecastOut

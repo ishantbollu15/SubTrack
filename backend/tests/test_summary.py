@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 
 
@@ -30,8 +31,19 @@ def test_summary_requires_auth(client):
 def test_summary_empty_for_new_user(client):
     a = make_user(client, "a@gmail.com")
     r = client.get("/summary", headers=a)
+
     assert r.status_code == 200
-    assert r.json() == {"totals": []}
+
+    body = r.json()
+
+    assert body["totals"] == []
+
+    forecast = body["forecast"]
+    assert len(forecast["months"]) == 12
+
+    assert forecast["months"][0]["month"] == date.today().strftime("%Y-%m")
+
+    assert all(month["currencies"] == [] for month in forecast["months"])
 
 
 def test_summary_totals_and_isolation(client):
@@ -63,6 +75,7 @@ def test_subscription_includes_computed_costs(client):
     assert Decimal(body["monthly_cost"]) == Decimal("100.00")
     assert Decimal(body["yearly_cost"]) == Decimal("1200.00")
 
+
 def test_summary_counts_only_active(client):
     a = make_user(client, "a@gmail.com")
     add(client, a, name="Live", amount="100.00")
@@ -71,4 +84,82 @@ def test_summary_counts_only_active(client):
     totals = client.get("/summary", headers=a).json()["totals"]
     assert len(totals) == 1
     assert totals[0]["active_count"] == 1
-    assert Decimal(totals[0]["monthly_total"]) == Decimal("100.00")    
+    assert Decimal(totals[0]["monthly_total"]) == Decimal("100.00")
+
+
+def test_summary_forecast_amounts_and_currency_separation(client):
+    a = make_user(client, "forecast@gmail.com")
+
+    add(
+        client,
+        a,
+        name="Netflix",
+        amount="649.00",
+        currency="INR",
+        billing_cycle="monthly",
+        start_date="2026-01-01",
+    )
+
+    add(
+        client,
+        a,
+        name="ChatGPT",
+        amount="20.00",
+        currency="USD",
+        billing_cycle="monthly",
+        start_date="2026-01-01",
+    )
+
+    add(
+        client,
+        a,
+        name="Paused subscription",
+        amount="500.00",
+        status="paused",
+    )
+
+    response = client.get("/summary", headers=a)
+
+    assert response.status_code == 200
+
+    forecast = response.json()["forecast"]["months"]
+
+    assert len(forecast) == 12
+
+    current_month = forecast[0]
+
+    assert current_month["month"] == date.today().strftime("%Y-%m")
+
+    assert current_month["currencies"] == [
+        {"currency": "INR", "total": "649.00"},
+        {"currency": "USD", "total": "20.00"},
+    ]
+
+
+def test_summary_forecast_user_isolation(client):
+    a = make_user(client, "forecast_a@gmail.com")
+    b = make_user(client, "forecast_b@gmail.com")
+
+    add(
+        client,
+        a,
+        name="User A subscription",
+        amount="100.00",
+    )
+
+    add(
+        client,
+        b,
+        name="User B subscription",
+        amount="999.00",
+    )
+
+    response = client.get("/summary", headers=a)
+
+    assert response.status_code == 200
+
+    forecast = response.json()["forecast"]["months"]
+
+    assert forecast[0]["currencies"] == [
+        {"currency": "INR", "total": "100.00"}
+    ]

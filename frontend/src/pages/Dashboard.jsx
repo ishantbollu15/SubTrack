@@ -7,7 +7,7 @@ import {
   animate,
   useReducedMotion,
 } from "motion/react";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 
 import { getErrorMessage } from "../api/client";
 import { fetchSummary } from "../api/summary";
@@ -17,6 +17,10 @@ import RenewalsCalendar from "../components/RenewalsCalendar";
 import { currencyName, formatMoney } from "../utils/format";
 import SlowNotice from "../components/SlowNotice";
 import DashboardSkeleton from "../components/DashboardSkeleton";
+
+const ExpenseForecast = lazy(
+  () => import("../components/ExpenseForecast"),
+);
 
 function AnimatedMoney({ amount, currency }) {
   const count = useMotionValue(0);
@@ -98,7 +102,6 @@ export default function Dashboard() {
           </button>
         </div>
       )}
-
 
       {data && data.totals.length === 0 && (
         <section
@@ -189,10 +192,10 @@ export default function Dashboard() {
                 shouldReduceMotion
                   ? { duration: 0 }
                   : {
-                    duration: 0.45,
-                    delay: index * 0.12,
-                    ease: [0.22, 1, 0.36, 1],
-                  }
+                      duration: 0.45,
+                      delay: index * 0.12,
+                      ease: [0.22, 1, 0.36, 1],
+                    }
               }
               className={index > 0 ? "mt-10 sm:mt-16" : undefined}
             >
@@ -235,10 +238,10 @@ export default function Dashboard() {
                     shouldReduceMotion
                       ? { duration: 0 }
                       : {
-                        duration: 0.8,
-                        delay: 0.35 + index * 0.12,
-                        ease: [0.22, 1, 0.36, 1],
-                      }
+                          duration: 0.8,
+                          delay: 0.35 + index * 0.12,
+                          ease: [0.22, 1, 0.36, 1],
+                        }
                   }
                   style={{ originX: 0 }}
                   className="h-[2px] bg-ink"
@@ -253,10 +256,10 @@ export default function Dashboard() {
                     shouldReduceMotion
                       ? { duration: 0 }
                       : {
-                        duration: 0.8,
-                        delay: 0.48 + index * 0.12,
-                        ease: [0.22, 1, 0.36, 1],
-                      }
+                          duration: 0.8,
+                          delay: 0.48 + index * 0.12,
+                          ease: [0.22, 1, 0.36, 1],
+                        }
                   }
                   style={{ originX: 0 }}
                   className="h-px bg-rule"
@@ -283,6 +286,16 @@ export default function Dashboard() {
 
       {data && data.totals.length > 0 && (
         <>
+          <Suspense
+            fallback={
+              <div className="mt-10 border border-rule bg-sheet p-8 text-sm text-pencil">
+                Loading expense forecast...
+              </div>
+            }
+          >
+            <ExpenseForecast forecast={data.forecast} />
+          </Suspense>
+
           <div className="mt-10 sm:mt-16 space-y-6">
             <UpcomingRenewals />
             <RenewalsCalendar />
