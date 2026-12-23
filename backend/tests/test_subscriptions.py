@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 SUB = {
@@ -49,6 +49,33 @@ def test_create_success(client):
     assert body["currency"] == "INR"
     assert Decimal(body["amount"]) == Decimal("649.00")
     assert body["status"] == "active"
+
+
+def test_create_rejects_future_last_used_date(client):
+    headers = make_user(client, "future-usage@gmail.com")
+    future_date = (date.today() + timedelta(days=1)).isoformat()
+
+    response = create(
+        client,
+        headers,
+        last_used_date=future_date,
+    )
+
+    assert response.status_code == 422
+
+
+def test_patch_rejects_future_last_used_date(client):
+    headers = make_user(client, "future-patch@gmail.com")
+    sub_id = create(client, headers).json()["id"]
+    future_date = (date.today() + timedelta(days=1)).isoformat()
+
+    response = client.patch(
+        f"/subscriptions/{sub_id}",
+        json={"last_used_date": future_date},
+        headers=headers,
+    )
+
+    assert response.status_code == 422
 
 
 def test_create_invalid_amount(client):

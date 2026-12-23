@@ -43,6 +43,13 @@ class SubscriptionBase(BaseModel):
     def uppercase_currency(cls, value: str) -> str:
         return value.upper()
 
+    @field_validator("last_used_date")
+    @classmethod
+    def validate_last_used_date(cls, value: date | None) -> date | None:
+        if value is not None and value > date.today():
+            raise ValueError("Last used date cannot be in the future")
+        return value
+
 
 class SubscriptionCreate(SubscriptionBase):
     pass
@@ -65,6 +72,13 @@ class SubscriptionUpdate(BaseModel):
     @classmethod
     def uppercase_currency(cls, value: str | None) -> str | None:
         return value.upper() if value else value
+
+    @field_validator("last_used_date")
+    @classmethod
+    def validate_last_used_date(cls, value: date | None) -> date | None:
+        if value is not None and value > date.today():
+            raise ValueError("Last used date cannot be in the future")
+        return value
 
     @model_validator(mode="after")
     def required_fields_not_null(self):

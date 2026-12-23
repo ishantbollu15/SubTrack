@@ -196,6 +196,7 @@ export default function SubscriptionForm({ subscription, categories, onDone }) {
           label="Last used (optional)"
           id="last_used_date"
           type="date"
+          max={todayISO()}
           registration={register("last_used_date")}
           error={errors.last_used_date}
         />
