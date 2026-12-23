@@ -57,6 +57,11 @@ def test_register_invalid_email(client):
     assert register(client, email="notanemail").status_code == 422
 
 
+def test_register_whitespace_only_name(client):
+    response = register(client, name="     ")
+    assert response.status_code == 422
+
+
 def test_register_short_password(client):
     assert register(client, password="short").status_code == 422
 

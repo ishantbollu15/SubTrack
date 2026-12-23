@@ -8,6 +8,16 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
 
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, name: str) -> str:
+        name = name.strip()
+
+        if not name:
+            raise ValueError("Name cannot be empty or whitespace")
+
+        return name
+
     @field_validator("password")
     @classmethod
     def validate_password(cls, password: str) -> str:
