@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import Register from "./pages/Register";
 import Subscriptions from "./pages/Subscriptions";
+import Notifications from "./pages/Notifications";
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/subscriptions" element={<Subscriptions />} />
+            <Route path="/notifications" element={<Notifications />} />
           </Route>
         </Route>
 

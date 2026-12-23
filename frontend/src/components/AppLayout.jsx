@@ -9,14 +9,14 @@ import { useAuth } from "../context/AuthContext";
 const NAV_ITEMS = [
   { to: "/", label: "Dashboard", end: true },
   { to: "/subscriptions", label: "Subscriptions" },
+  { to: "/notifications", label: "Notifications" },
 ];
 
 function navClass({ isActive }) {
-  return `flex min-h-11 items-center text-[15px] font-medium ${
-    isActive
-      ? "text-ink underline decoration-2 underline-offset-4"
-      : "text-pencil hover:text-ink"
-  }`;
+  return `flex min-h-11 items-center text-[15px] font-medium ${isActive
+    ? "text-ink underline decoration-2 underline-offset-4"
+    : "text-pencil hover:text-ink"
+    }`;
 }
 
 function SidebarContent({ onNavigate }) {

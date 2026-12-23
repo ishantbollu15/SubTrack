@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401  (registers the models)
-from app.routes import auth, subscriptions, summary
+from app.routes import auth, notifications, subscriptions, summary
 
 load_dotenv()
 
@@ -48,6 +48,7 @@ async def add_security_headers(request, call_next):
 
 
 app.include_router(auth.router)
+app.include_router(notifications.router)
 app.include_router(subscriptions.router)
 app.include_router(summary.router)
 
