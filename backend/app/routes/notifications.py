@@ -11,6 +11,7 @@ from app.schemas.notification import (
     NotificationOut,
     NotificationUnreadCountOut,
 )
+from app.services.notification_generator import generate_renewal_notifications
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 
@@ -37,10 +38,19 @@ def list_notifications(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    created_count = generate_renewal_notifications(db, current_user.id)
+
+    # Persist generated notifications before returning the response.
+    if created_count:
+        db.commit()
+
     notifications = list(
         db.scalars(
             select(Notification)
-            .where(Notification.user_id == current_user.id)
+            .where(
+                Notification.user_id == current_user.id,
+                Notification.is_dismissed.is_(False),
+            )
             .order_by(Notification.created_at.desc(), Notification.id.desc())
         )
     )
@@ -51,6 +61,7 @@ def list_notifications(
         .where(
             Notification.user_id == current_user.id,
             Notification.is_read.is_(False),
+            Notification.is_dismissed.is_(False),
         )
     )
 
@@ -71,6 +82,7 @@ def get_unread_count(
         .where(
             Notification.user_id == current_user.id,
             Notification.is_read.is_(False),
+            Notification.is_dismissed.is_(False),
         )
     )
     return {"unread_count": unread_count or 0}
@@ -98,6 +110,7 @@ def mark_all_notifications_read(
         select(Notification).where(
             Notification.user_id == current_user.id,
             Notification.is_read.is_(False),
+            Notification.is_dismissed.is_(False),
         )
     )
 
@@ -115,6 +128,6 @@ def delete_notification(
     current_user: User = Depends(get_current_user),
 ):
     notification = get_owned_notification(db, notification_id, current_user)
-    db.delete(notification)
+    notification.is_dismissed = True
     db.commit()
     return None

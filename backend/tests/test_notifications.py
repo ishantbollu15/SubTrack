@@ -1,3 +1,4 @@
+from datetime import date, timedelta
 from app.models.notification import Notification
 from app.models.subscription import Subscription
 
@@ -129,6 +130,17 @@ def test_delete_notification(client):
     assert listing["notifications"] == []
     assert listing["unread_count"] == 0
 
+    # Dismissed notifications must remain hidden after refreshing.
+    refreshed = client.get("/notifications", headers=headers).json()
+    assert refreshed["notifications"] == []
+    assert refreshed["unread_count"] == 0
+
+    # Verify that the record still exists but is dismissed.
+    with TestingSessionLocal() as db:
+        notification = db.get(Notification, notification_id)
+        assert notification is not None
+        assert notification.is_dismissed is True
+
 
 def test_cannot_access_another_users_notification(client):
     user_a = make_user(client, "owner@gmail.com")
@@ -159,3 +171,45 @@ def test_cannot_access_another_users_notification(client):
     other_listing = client.get("/notifications", headers=user_b).json()
     assert other_listing["notifications"] == []
     assert other_listing["unread_count"] == 0
+
+def test_generated_renewal_notification_stays_dismissed(client):
+    headers = make_user(client, "generated-dismissal@gmail.com")
+
+    response = client.post(
+        "/subscriptions",
+        json={
+            "name": "Netflix",
+            "amount": "649.00",
+            "currency": "INR",
+            "billing_cycle": "monthly",
+            "start_date": (date.today() + timedelta(days=1)).isoformat(),
+        },
+        headers=headers,
+    )
+    assert response.status_code == 201
+
+    # First visit automatically generates the renewal notification.
+    listing = client.get("/notifications", headers=headers)
+    assert listing.status_code == 200
+    assert len(listing.json()["notifications"]) == 1
+
+    notification_id = listing.json()["notifications"][0]["id"]
+
+    # Dismiss the generated notification.
+    deleted = client.delete(
+        f"/notifications/{notification_id}",
+        headers=headers,
+    )
+    assert deleted.status_code == 204
+
+    # Refresh must not regenerate the dismissed notification.
+    refreshed = client.get("/notifications", headers=headers)
+    assert refreshed.status_code == 200
+    assert refreshed.json()["notifications"] == []
+    assert refreshed.json()["unread_count"] == 0
+
+    # Confirm the dismissed record remains in the database.
+    with TestingSessionLocal() as db:
+        notification = db.get(Notification, notification_id)
+        assert notification is not None
+        assert notification.is_dismissed is True
