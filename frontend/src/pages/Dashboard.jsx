@@ -18,6 +18,7 @@ import { currencyName, formatMoney } from "../utils/format";
 import SlowNotice from "../components/SlowNotice";
 import DashboardSkeleton from "../components/DashboardSkeleton";
 import SmartSpendingInsights from "../components/SmartSpendingInsights";
+import SubscriptionOptimization from "../components/SubscriptionOptimization";
 
 const ExpenseForecast = lazy(
   () => import("../components/ExpenseForecast"),
@@ -50,12 +51,14 @@ function AnimatedMoney({ amount, currency }) {
   }, [amount, currency, count, shouldReduceMotion]);
 
   return (
-    <motion.span
-      aria-label={formatMoney(amount, currency)}
-      aria-live="off"
-    >
-      {formattedValue}
-    </motion.span>
+    <>
+      <motion.span aria-hidden="true">
+        {formattedValue}
+      </motion.span>
+      <span className="sr-only">
+        {formatMoney(amount, currency)}
+      </span>
+    </>
   );
 }
 
@@ -193,10 +196,10 @@ export default function Dashboard() {
                 shouldReduceMotion
                   ? { duration: 0 }
                   : {
-                      duration: 0.45,
-                      delay: index * 0.12,
-                      ease: [0.22, 1, 0.36, 1],
-                    }
+                    duration: 0.45,
+                    delay: index * 0.12,
+                    ease: [0.22, 1, 0.36, 1],
+                  }
               }
               className={index > 0 ? "mt-10 sm:mt-16" : undefined}
             >
@@ -229,7 +232,10 @@ export default function Dashboard() {
               </h2>
 
               {/* Animated double underline */}
-              <div className="mt-5 max-w-2xl space-y-1">
+              <div
+                aria-hidden="true"
+                className="mt-5 max-w-2xl space-y-1"
+              >
                 <motion.div
                   initial={
                     shouldReduceMotion ? false : { scaleX: 0 }
@@ -239,10 +245,10 @@ export default function Dashboard() {
                     shouldReduceMotion
                       ? { duration: 0 }
                       : {
-                          duration: 0.8,
-                          delay: 0.35 + index * 0.12,
-                          ease: [0.22, 1, 0.36, 1],
-                        }
+                        duration: 0.8,
+                        delay: 0.35 + index * 0.12,
+                        ease: [0.22, 1, 0.36, 1],
+                      }
                   }
                   style={{ originX: 0 }}
                   className="h-[2px] bg-ink"
@@ -257,10 +263,10 @@ export default function Dashboard() {
                     shouldReduceMotion
                       ? { duration: 0 }
                       : {
-                          duration: 0.8,
-                          delay: 0.48 + index * 0.12,
-                          ease: [0.22, 1, 0.36, 1],
-                        }
+                        duration: 0.8,
+                        delay: 0.48 + index * 0.12,
+                        ease: [0.22, 1, 0.36, 1],
+                      }
                   }
                   style={{ originX: 0 }}
                   className="h-px bg-rule"
@@ -298,6 +304,8 @@ export default function Dashboard() {
           </Suspense>
 
           <SmartSpendingInsights summary={data} />
+
+          <SubscriptionOptimization />
 
           <div className="mt-10 sm:mt-16 space-y-6">
             <UpcomingRenewals />
