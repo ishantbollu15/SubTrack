@@ -55,12 +55,10 @@ function LedgerPreview() {
   return (
     <motion.div
       variants={fadeUp}
-      className="relative mt-10 max-w-lg"
+      className="relative mt-6 max-w-lg"
     >
-      <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full border border-stamp/20" />
-
-      <div className="relative border border-rule bg-sheet p-6 shadow-[8px_8px_0px_rgba(29,39,72,0.06)]">
-        <div className="mb-5 flex items-center justify-between border-b border-rule pb-4">
+      <div className="relative border border-rule bg-sheet p-5 shadow-[8px_8px_0px_rgba(29,39,72,0.06)]">
+        <div className="mb-4 flex items-center justify-between border-b border-rule pb-3">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-700">
               November overview
@@ -83,7 +81,7 @@ function LedgerPreview() {
               delay: 0.65 + index * 0.12,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="flex items-center justify-between border-b border-rule py-4"
+            className="flex items-center justify-between border-b border-rule py-3"
           >
             <div className="flex items-center gap-3">
               <motion.span
@@ -128,10 +126,10 @@ export default function AuthLayout({ children }) {
   return (
     <main className="min-h-screen bg-[#f4f5ef] text-ink min-[900px]:grid min-[900px]:grid-cols-[1.08fr_0.92fr]">
       {/* Left introduction panel */}
-      <aside className="relative hidden min-h-screen overflow-hidden border-r border-rule px-10 py-8 min-[900px]:flex min-[900px]:flex-col min-[900px]:justify-between xl:px-16">
+      <aside className="relative hidden min-h-screen overflow-hidden border-r border-rule px-10 py-6 min-[900px]:flex min-[900px]:flex-col min-[900px]:justify-between xl:px-16">
         <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(29,39,72,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(29,39,72,0.035)_1px,transparent_1px)] [background-size:42px_42px]" />
 
-        <div className="relative z-10 flex items-center justify-between border-b border-rule pb-6">
+        <div className="relative z-10 flex items-center justify-between border-b border-rule pb-4">
           <Link
             to="/"
             className="flex items-center gap-3 font-display text-xl font-bold"
@@ -153,36 +151,26 @@ export default function AuthLayout({ children }) {
           variants={authSequence}
           initial="hidden"
           animate="show"
-          className="relative z-10 w-full max-w-lg py-12"
+          className="relative z-10 w-full max-w-xl py-6"
         >
           <motion.p
             variants={fadeUp}
-            className="mb-6 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-stamp"
+            className="mb-4 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-stamp"
           >
             <span className="h-px w-7 bg-stamp" />
             A clearer picture
           </motion.p>
 
           <motion.h2
-            variants={authSequence}
-            className="max-w-lg font-display text-5xl font-semibold leading-[1.08] tracking-tight text-ink xl:text-6xl"
+            variants={fadeUp}
+            className="max-w-[16ch] font-display text-4xl font-semibold leading-[1.12] tracking-tight text-ink text-balance xl:text-5xl"
           >
-            <motion.span variants={fadeUp} className="block">
-              Keep the small charges
-            </motion.span>
-
-            <motion.span variants={fadeUp} className="block">
-              from becoming a big
-            </motion.span>
-
-            <motion.span variants={fadeUp} className="block">
-              surprise.
-            </motion.span>
+            Keep the small charges from becoming a big surprise.
           </motion.h2>
 
           <motion.p
             variants={fadeUp}
-            className="mt-6 max-w-md text-base leading-7 text-slate-700"
+            className="mt-4 max-w-md text-base leading-7 text-slate-700"
           >
             A simple place for the things you pay for every month, every year,
             and almost forgot about.
@@ -203,7 +191,7 @@ export default function AuthLayout({ children }) {
       </aside>
 
       {/* Right authentication panel */}
-      <section className="flex min-h-screen items-center justify-center px-6 py-12 sm:px-10 min-[900px]:px-12 xl:px-20">
+      <section className="flex min-h-screen items-center justify-center px-6 py-8 sm:px-10 min-[900px]:sticky min-[900px]:top-0 min-[900px]:h-screen min-[900px]:min-h-0 min-[900px]:overflow-y-auto min-[900px]:px-10 xl:px-14">
         <motion.div
           initial="hidden"
           animate="show"
@@ -212,7 +200,7 @@ export default function AuthLayout({ children }) {
         >
           <Link
             to="/"
-            className="mb-12 flex items-center gap-3 font-display text-xl font-bold min-[900px]:hidden"
+            className="mb-8 flex items-center gap-3 font-display text-xl font-bold min-[900px]:hidden"
           >
             <img
               src="/favicon.svg"
@@ -222,7 +210,7 @@ export default function AuthLayout({ children }) {
             SubTrack
           </Link>
 
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-stamp">
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-stamp">
             {isRegister ? "Get started with SubTrack" : "Good to see you"}
           </p>
 
@@ -230,14 +218,14 @@ export default function AuthLayout({ children }) {
             {isRegister ? "Create your account." : "Sign in to SubTrack."}
           </h1>
 
-          <p className="mt-3 text-sm leading-6 text-slate-700">
+          <p className="mt-2 text-sm leading-6 text-slate-700">
             {isRegister
               ? "Start keeping track of your recurring payments."
               : "Pick up where you left off."}
           </p>
 
           {/* Login and Register tabs */}
-          <div className="relative mt-9 grid grid-cols-2 border-b border-rule">
+          <div className="relative mt-6 grid grid-cols-2 border-b border-rule">
             <Link
               to="/login"
               aria-current={!isRegister ? "page" : undefined}
@@ -288,7 +276,7 @@ export default function AuthLayout({ children }) {
           </div>
 
           {/* Authentication form */}
-          <div className="mt-8">
+          <div className="mt-6">
             {children}
           </div>
         </motion.div>
